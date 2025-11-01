@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>محرر صور الأحداث للمدونين</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;}
+    body{
+      background:linear-gradient(135deg,#1e3c72,#2a5298);
+      color:#fff;min-height:100vh;padding:20px;
+      display:flex;flex-direction:column;align-items:center;
+    }
+    .container{width:100%;max-width:1200px;display:flex;flex-direction:column;align-items:center;}
+    header{text-align:center;margin-bottom:30px;width:100%;}
+    h1{font-size:2.5rem;margin-bottom:10px;text-shadow:2px 2px 4px rgba(0,0,0,0.3);
+      background:linear-gradient(to right,#FFD700,#CFB53B);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .subtitle{font-size:1.2rem;opacity:0.9;margin-bottom:20px;}
+    .app-container{display:flex;flex-wrap:wrap;gap:30px;width:100%;justify-content:center;}
+    .controls{
+      background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border-radius:15px;
+      padding:25px;width:100%;max-width:400px;
+      box-shadow:0 8px 32px rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.2);
+    }
+    .control-group{margin-bottom:25px;}
+    .control-group h3{margin-bottom:15px;font-size:1.3rem;color:#FFD700;display:flex;align-items:center;gap:10px;}
+    .btn{width:100%;padding:15px;border:none;border-radius:10px;font-size:1.1rem;font-weight:bold;cursor:pointer;transition:all 0.3s ease;margin-bottom:15px;display:flex;align-items:center;justify-content:center;gap:10px;}
+    .btn-primary{background:linear-gradient(135deg,#FFD700,#CFB53B);color:#1e3c72;}
+    .btn-secondary{background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);}
+    .btn:hover{transform:translateY(-3px);box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+    .btn:active{transform:translateY(1px);}
+    textarea,input{
+      width:100%;padding:15px;border-radius:10px;border:1px solid rgba(255,255,255,0.3);
+      background:rgba(255,255,255,0.1);color:white;font-size:1rem;margin-bottom:15px;resize:vertical;
+    }
+    textarea::placeholder,input::placeholder{color:rgba(255,255,255,0.7);}
+    .preview-container{
+      width:100%;max-width:700px;background:rgba(0,0,0,0.3);
+      border-radius:15px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.4);position:relative;
+    }
+    .image-preview{
+      width:100%;height:500px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;
+      position:relative;overflow:hidden;
+    }
+    #preview-image{
+      width:100%;height:100%;
+      object-fit:contain;
+      display:none;
+      background-color:#000;
+    }
+    .placeholder-text{color:rgba(255,255,255,0.5);font-size:1.2rem;text-align:center;padding:20px;}
+    
+    /* كلمة المدون */
+    .logo-overlay{
+      position:absolute;top:15px;right:15px;
+      font-size:1.4rem;font-weight:bold;
+      color:#FFD700;
+      text-shadow:2px 2px 5px rgba(0,0,0,0.8);
+      z-index:10;
+    }
+
+    /* مربع الخبر الأحمر */
+    .news-overlay{
+      position:absolute;bottom:0;width:100%;
+      background:#d32f2f;color:white;
+      padding:25px 20px 20px 20px;font-size:1.4rem;font-weight:bold;
+      text-align:center;z-index:10;border-top:3px solid #b71c1c;
+    }
+
+    /* عاجل */
+    .urgent-badge{
+      position:absolute;top:-18px;right:20px;
+      color:#ffeb3b; /* أصفر ذهبي لامع */
+      background:none;
+      padding:6px 15px;border-radius:6px;
+      font-size:1.3rem;font-weight:bold;
+      text-shadow:1px 1px 3px rgba(0,0,0,0.6);
+      z-index:11;
+    }
+
+    footer{margin-top:40px;text-align:center;padding:20px;color:rgba(255,255,255,0.7);font-size:1rem;border-top:1px solid rgba(255,255,255,0.1);width:100%;}
+    .footer-text{background:linear-gradient(to right,#FFD700,#CFB53B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:bold;font-size:1.2rem;}
+    @media(max-width:768px){
+      .app-container{flex-direction:column;}
+      .controls,.preview-container{max-width:100%;}
+      h1{font-size:2rem;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>محرر صور الأحداث للمدونين</h1>
+      <p class="subtitle">أضف الأخبار والشعارات إلى صورك باحترافية</p>
+    </header>
+    <div class="app-container">
+      <div class="controls">
+        <div class="control-group">
+          <h3>📁 رفع الصورة</h3>
+          <button class="btn btn-primary" id="upload-btn">رفع صورة من المعرض</button>
+          <input type="file" id="image-upload" accept="image/*" style="display:none;">
+        </div>
+        <div class="control-group">
+          <h3>📝 كتابة الخبر</h3>
+          <textarea id="news-text" rows="3" placeholder="اكتب الخبر هنا..."></textarea>
+        </div>
+        <div class="control-group">
+          <h3>💾 تحميل الصورة</h3>
+          <button class="btn btn-secondary" id="download-btn">تحميل الصورة إلى المعرض</button>
+        </div>
+      </div>
+
+      <div class="preview-container">
+        <div class="image-preview">
+          <div class="placeholder-text">سيظهر معاينة الصورة هنا بعد الرفع</div>
+          <img id="preview-image" alt="معاينة الصورة">
+          <div class="logo-overlay">المدون</div>
+          <div class="news-overlay">
+            <span class="urgent-badge">عاجل</span>
+            <span id="news-text-display">أضف خبرك هنا</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <p>تم التصميم والتطوير بواسطة <span class="footer-text">أج آجمار</span></p>
+    </footer>
+  </div>
+
+  <script>
+    const uploadBtn=document.getElementById('upload-btn');
+    const imageUpload=document.getElementById('image-upload');
+    const previewImage=document.getElementById('preview-image');
+    const newsText=document.getElementById('news-text');
+    const downloadBtn=document.getElementById('download-btn');
+    const newsTextDisplay=document.getElementById('news-text-display');
+    const placeholderText=document.querySelector('.placeholder-text');
+
+    uploadBtn.addEventListener('click',()=>imageUpload.click());
+    imageUpload.addEventListener('change',function(e){
+      const file=e.target.files[0];
+      if(file){
+        const reader=new FileReader();
+        reader.onload=function(ev){
+          previewImage.src=ev.target.result;
+          previewImage.style.display='block';
+          placeholderText.style.display='none';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+    newsText.addEventListener('input',function(){
+      newsTextDisplay.textContent=this.value||'أضف خبرك هنا';
+    });
+    downloadBtn.addEventListener('click',function(){
+      if(!previewImage.src||previewImage.style.display==='none'){
+        alert('يرجى رفع صورة أولاً');return;
+      }
+      const original=downloadBtn.innerHTML;
+      downloadBtn.innerHTML='جاري التحميل...';
+      downloadBtn.disabled=true;
+      html2canvas(document.querySelector('.image-preview'),{useCORS:true,scale:2,logging:false,backgroundColor:null})
+      .then(canvas=>{
+        const link=document.createElement('a');
+        link.download='صورة-الحدث-المعدلة.png';
+        link.href=canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        downloadBtn.innerHTML=original;
+        downloadBtn.disabled=false;
+        alert('تم تحميل الصورة بنجاح!');
+      }).catch(err=>{
+        console.error(err);
+        alert('حدث خطأ أثناء تحميل الصورة');
+        downloadBtn.innerHTML=original;
+        downloadBtn.disabled=false;
+      });
+    });
+  </script>
+</body>
+</html>
